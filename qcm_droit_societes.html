@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM – Droit des Sociétés</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1114;
+  --surface: #181b20;
+  --surface-hover: #1e2228;
+  --border: #2a2e35;
+  --text: #e8e6e1;
+  --text-muted: #8a8d93;
+  --accent: #c9a55a;
+  --accent-light: #e0c77a;
+  --accent-dim: rgba(201,165,90,0.12);
+  --correct: #4caf76;
+  --correct-bg: rgba(76,175,118,0.1);
+  --correct-border: rgba(76,175,118,0.3);
+  --wrong: #e05555;
+  --wrong-bg: rgba(224,85,85,0.1);
+  --wrong-border: rgba(224,85,85,0.3);
+  --tag-easy: #5b9bd5;
+  --tag-medium: #e0a030;
+  --tag-hard: #d45d5d;
+  --radius: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Source Sans 3', sans-serif;
+  font-weight: 400;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* Decorative top bar */
+body::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light), var(--accent));
+}
+
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 24px 100px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 48px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-label {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--text), var(--accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Progress */
+.progress-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.progress-info .score-live {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* Question card */
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  margin-bottom: 24px;
+  transition: border-color 0.3s;
+}
+
+.question-card.answered-correct {
+  border-color: var(--correct-border);
+}
+
+.question-card.answered-wrong {
+  border-color: var(--wrong-border);
+}
+
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.q-number {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+
+.q-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--accent-dim);
+}
+
+.q-tag.td { color: var(--text-muted); background: rgba(255,255,255,0.05); }
+.q-tag.easy { color: var(--tag-easy); background: rgba(91,155,213,0.12); }
+.q-tag.medium { color: var(--tag-medium); background: rgba(224,160,48,0.12); }
+.q-tag.hard { color: var(--tag-hard); background: rgba(212,93,93,0.12); }
+
+.question-text {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+/* Options */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: inherit;
+  line-height: 1.5;
+  transition: all 0.2s;
+}
+
+.option-btn:hover:not(.disabled) {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.option-letter {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.option-btn.selected-correct {
+  background: var(--correct-bg);
+  border-color: var(--correct-border);
+}
+
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+
+.option-btn.selected-wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+}
+
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+
+.option-btn.show-correct {
+  border-color: var(--correct-border);
+  background: var(--correct-bg);
+}
+
+.option-btn.show-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+
+.option-btn.disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.option-btn.selected-correct.disabled,
+.option-btn.selected-wrong.disabled,
+.option-btn.show-correct.disabled {
+  opacity: 1;
+}
+
+/* Feedback */
+.feedback {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  display: none;
+}
+
+.feedback.show { display: block; }
+
+.feedback.correct-fb {
+  background: var(--correct-bg);
+  border-left: 3px solid var(--correct);
+  color: #b5e6c8;
+}
+
+.feedback.wrong-fb {
+  background: var(--wrong-bg);
+  border-left: 3px solid var(--wrong);
+  color: #f0b0b0;
+}
+
+.feedback strong {
+  color: var(--text);
+}
+
+/* Results */
+.results-section {
+  display: none;
+  text-align: center;
+  padding: 60px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-top: 40px;
+}
+
+.results-section.show { display: block; }
+
+.results-score {
+  font-family: 'Playfair Display', serif;
+  font-size: 4rem;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.results-label {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.results-bar {
+  width: 100%;
+  max-width: 400px;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  margin: 0 auto 32px;
+  overflow: hidden;
+}
+
+.results-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+
+.results-details {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.results-details .detail {
+  text-align: center;
+}
+
+.results-details .detail-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.results-details .detail-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.detail-correct .detail-num { color: var(--correct); }
+.detail-wrong .detail-num { color: var(--wrong); }
+
+.btn-restart {
+  display: inline-block;
+  padding: 14px 36px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-restart:hover {
+  background: var(--accent-light);
+}
+
+.btn-submit {
+  display: none;
+  margin: 40px auto 0;
+  padding: 16px 48px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-submit:hover {
+  background: var(--accent-light);
+}
+
+.btn-submit.show { display: block; }
+
+/* Error summary */
+.error-summary {
+  margin-top: 32px;
+  text-align: left;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.error-summary h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.error-item {
+  background: var(--wrong-bg);
+  border: 1px solid var(--wrong-border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.error-item .ei-q {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.error-item .ei-answer {
+  color: var(--text-muted);
+}
+
+.error-item .ei-correct {
+  color: var(--correct);
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 24px 16px 80px; }
+  .question-card { padding: 20px 16px; }
+  .results-details { gap: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-label">Révisions Semestre</div>
+    <h1>Droit des Sociétés</h1>
+    <p>50 questions · TD 1 à 6 · Difficulté mixte</p>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-info">
+      <span id="progressText">0 / 50 répondues</span>
+      <span class="score-live" id="scoreLive">Score : —</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <button class="btn-submit" id="btnSubmit" onclick="showResults()">Voir mon résultat</button>
+
+  <div class="results-section" id="results">
+    <div class="results-score" id="finalScore"></div>
+    <div class="results-label" id="finalLabel"></div>
+    <div class="results-bar"><div class="results-bar-fill" id="resultsBarFill"></div></div>
+    <div class="results-details">
+      <div class="detail detail-correct">
+        <div class="detail-num" id="totalCorrect">0</div>
+        <div class="detail-label">Correctes</div>
+      </div>
+      <div class="detail detail-wrong">
+        <div class="detail-num" id="totalWrong">0</div>
+        <div class="detail-label">Incorrectes</div>
+      </div>
+    </div>
+    <div class="error-summary" id="errorSummary"></div>
+    <button class="btn-restart" onclick="restart()">Recommencer</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // ===== TD 1 – Introduction (10 questions) =====
+  {
+    td: "TD 1", diff: "easy",
+    q: "Qu'est-ce que la personnalité morale d'une société ?",
+    opts: [
+      "La capacité juridique d'agir en son propre nom, distinctement de ses associés",
+      "Le fait que les associés soient personnellement responsables des dettes",
+      "L'obligation pour la société d'avoir un dirigeant personne physique",
+      "Le droit pour les créanciers de saisir tous les biens des associés"
+    ],
+    ans: 0,
+    expl: "La personnalité morale confère à la société une identité juridique propre, une autonomie patrimoniale, la capacité de contracter et d'ester en justice. Elle s'acquiert par l'immatriculation au RCS."
+  },
+  {
+    td: "TD 1", diff: "easy",
+    q: "Depuis la loi du 14 février 2022, que se passe-t-il pour le patrimoine de l'entrepreneur individuel ?",
+    opts: [
+      "Il y a séparation automatique du patrimoine personnel et professionnel",
+      "L'entrepreneur doit créer une EIRL pour séparer ses patrimoines",
+      "Tous ses biens restent le gage commun de tous ses créanciers",
+      "Seule la résidence principale est protégée"
+    ],
+    ans: 0,
+    expl: "La loi du 14 février 2022 instaure une séparation automatique (de plein droit) des patrimoines personnel et professionnel de l'entrepreneur individuel, sans formalité particulière."
+  },
+  {
+    td: "TD 1", diff: "medium",
+    q: "Quelles sociétés sont dépourvues de personnalité morale ?",
+    opts: [
+      "Les sociétés en participation et les sociétés créées de fait",
+      "Les SARL et les SNC",
+      "Les SAS et les SA",
+      "Toutes les sociétés civiles"
+    ],
+    ans: 0,
+    expl: "Les sociétés en participation, les sociétés créées de fait et les groupements non immatriculés n'ont pas la personnalité morale car ils ne sont pas immatriculés au RCS."
+  },
+  {
+    td: "TD 1", diff: "medium",
+    q: "Quel est le capital social minimum pour créer une SA ?",
+    opts: [
+      "37 000 €",
+      "1 €",
+      "Aucun minimum",
+      "18 500 €"
+    ],
+    ans: 0,
+    expl: "La SA requiert un capital minimum de 37 000 €. En revanche, la SAS et la SARL n'ont aucun capital minimum imposé par la loi."
+  },
+  {
+    td: "TD 1", diff: "hard",
+    q: "Dans une SNC, quelle est la responsabilité des associés et comment sont cédées les parts sociales ?",
+    opts: [
+      "Responsabilité illimitée et solidaire ; cession à l'unanimité",
+      "Responsabilité limitée aux apports ; cession libre",
+      "Responsabilité illimitée mais non solidaire ; cession à la majorité",
+      "Responsabilité limitée ; cession soumise à agrément"
+    ],
+    ans: 0,
+    expl: "Dans une SNC, tous les associés sont commerçants, leur responsabilité est illimitée et solidaire, et la cession des parts nécessite l'accord unanime de tous les associés."
+  },
+  {
+    td: "TD 1", diff: "easy",
+    q: "Que disposent les articles 2284 et 2285 du Code civil ?",
+    opts: [
+      "Les biens du débiteur constituent le gage commun de ses créanciers",
+      "Les statuts doivent être rédigés par écrit",
+      "La société doit avoir un objet licite",
+      "L'associé a droit aux dividendes"
+    ],
+    ans: 0,
+    expl: "L'article 2284 prévoit que tout débiteur répond de ses engagements sur l'ensemble de ses biens, et l'article 2285 précise que ces biens constituent le gage commun de ses créanciers."
+  },
+  {
+    td: "TD 1", diff: "medium",
+    q: "Quelle est la différence entre une société de personnes et une société de capitaux ?",
+    opts: [
+      "La société de personnes repose sur l'intuitu personae avec responsabilité souvent illimitée ; la société de capitaux sur les apports financiers avec responsabilité limitée",
+      "La société de personnes a toujours un capital minimum ; la société de capitaux jamais",
+      "Dans une société de personnes, les parts sont librement cessibles",
+      "Les deux types ont la même responsabilité des associés"
+    ],
+    ans: 0,
+    expl: "Les sociétés de personnes (SNC, sociétés civiles) sont fondées sur la confiance entre associés (intuitu personae). Les sociétés de capitaux (SA, SAS) sont fondées sur les apports, avec responsabilité limitée aux apports."
+  },
+  {
+    td: "TD 1", diff: "hard",
+    q: "Quelle conséquence a la suppression de l'EIRL par la loi de 2022 ?",
+    opts: [
+      "L'EIRL n'est plus disponible pour les nouvelles créations, mais la séparation des patrimoines est désormais automatique pour tout entrepreneur individuel",
+      "L'EIRL est remplacée par la SASU obligatoire",
+      "Les anciens EIRL perdent la séparation de patrimoine",
+      "L'entrepreneur individuel ne peut plus protéger ses biens"
+    ],
+    ans: 0,
+    expl: "La loi de 2022 supprime l'EIRL pour les nouvelles créations (sans effet rétroactif) car la séparation automatique des patrimoines rend ce statut inutile."
+  },
+  {
+    td: "TD 1", diff: "easy",
+    q: "Comment la société acquiert-elle la personnalité morale ?",
+    opts: [
+      "Par l'immatriculation au RCS",
+      "Par la rédaction des statuts uniquement",
+      "Par la signature d'un contrat entre associés",
+      "Par la publication au Journal Officiel"
+    ],
+    ans: 0,
+    expl: "La personnalité morale s'acquiert par l'immatriculation au Registre du Commerce et des Sociétés (RCS), qui attribue un numéro SIREN à la société."
+  },
+  {
+    td: "TD 1", diff: "medium",
+    q: "Quelle forme sociale a un nombre maximum d'associés fixé à 100 ?",
+    opts: [
+      "La SARL",
+      "La SA",
+      "La SAS",
+      "La SNC"
+    ],
+    ans: 0,
+    expl: "La SARL peut avoir de 1 (EURL) à 100 associés maximum. La SA, la SAS et la SNC n'ont pas de maximum légal d'associés (sauf minimum de 2 pour la SA non cotée, 7 si cotée)."
+  },
+
+  // ===== TD 2 – Contrat de société 1/2 (10 questions) =====
+  {
+    td: "TD 2", diff: "easy",
+    q: "Qu'est-ce que l'affectio societatis ?",
+    opts: [
+      "La volonté commune des associés de collaborer ensemble, sur un pied d'égalité, dans l'intérêt commun",
+      "L'obligation de réaliser un apport en numéraire",
+      "Le droit de vote de chaque associé",
+      "La capacité juridique de contracter"
+    ],
+    ans: 0,
+    expl: "L'affectio societatis est un élément essentiel du contrat de société : c'est l'intention commune des associés de collaborer activement à un projet commun, sur un pied d'égalité."
+  },
+  {
+    td: "TD 2", diff: "easy",
+    q: "Que définit l'objet social d'une société ?",
+    opts: [
+      "L'ensemble des activités que la société se propose d'exercer",
+      "Le montant du capital social",
+      "La durée de vie de la société",
+      "Le nombre d'associés maximum"
+    ],
+    ans: 0,
+    expl: "L'objet social correspond aux activités que la société se propose d'exercer. Il est défini dans les statuts, doit être licite et sert de limite aux pouvoirs des dirigeants."
+  },
+  {
+    td: "TD 2", diff: "medium",
+    q: "Selon l'article L. 223-18 du Code de commerce, dans une SARL, que se passe-t-il si le gérant dépasse l'objet social ?",
+    opts: [
+      "La société est engagée vis-à-vis des tiers, sauf si le tiers avait connaissance du dépassement",
+      "L'acte est automatiquement nul",
+      "Le gérant est pénalement responsable",
+      "Les associés doivent ratifier l'acte dans les 3 mois"
+    ],
+    ans: 0,
+    expl: "En SARL, dans les rapports externes, le gérant engage la société même au-delà de l'objet social, sauf si le tiers savait le dépassement. En interne, le gérant peut engager sa responsabilité."
+  },
+  {
+    td: "TD 2", diff: "hard",
+    q: "D'après l'arrêt Cass. com. 12 janvier 1988, quand le gérant doit-il consulter les associés avant de vendre un bien ?",
+    opts: [
+      "Lorsque la vente entraîne une modification de l'objet social et vide la société de sa substance",
+      "Pour toute vente supérieure à 50 000 €",
+      "Uniquement si les statuts le prévoient expressément",
+      "Jamais, le gérant a les pouvoirs les plus étendus"
+    ],
+    ans: 0,
+    expl: "Selon cet arrêt, le gérant doit consulter les associés lorsque l'acte (ici la cession du fonds de commerce) entraîne une modification de l'objet social, notamment quand il vide la société de sa substance."
+  },
+  {
+    td: "TD 2", diff: "medium",
+    q: "Qu'apporte la loi Pacte de 2019 à l'article 1833 du Code civil ?",
+    opts: [
+      "La société doit être gérée dans son intérêt social, en tenant compte des enjeux sociaux et environnementaux",
+      "La société doit obligatoirement devenir une société à mission",
+      "L'objet social doit inclure une mention environnementale",
+      "Les associés doivent voter chaque année sur l'impact environnemental"
+    ],
+    ans: 0,
+    expl: "La loi Pacte ajoute un alinéa 2 à l'article 1833 : la société est désormais gérée dans son intérêt social, en tenant compte des enjeux sociaux et environnementaux."
+  },
+  {
+    td: "TD 2", diff: "easy",
+    q: "Quelle est la différence entre la raison d'être et la société à mission ?",
+    opts: [
+      "La raison d'être est une mention facultative dans les statuts ; la société à mission intègre des objectifs sociaux avec comité de suivi et contrôle",
+      "Ce sont deux termes synonymes",
+      "La raison d'être est obligatoire, la société à mission est facultative",
+      "La société à mission concerne uniquement les SA"
+    ],
+    ans: 0,
+    expl: "La raison d'être est une mention facultative (art. 1835 C. civ.) ; la société à mission (art. L. 210-10 C. com.) va plus loin : elle impose un comité de mission, un rapport annuel et un contrôle par un organisme indépendant."
+  },
+  {
+    td: "TD 2", diff: "hard",
+    q: "Dans le cas pratique SAS Scope Family, pourquoi la promesse de vente du fonds de commerce est-elle problématique ?",
+    opts: [
+      "L'objet social est très restrictif (un seul fonds, une adresse précise) et la vente vide la société de sa substance",
+      "Le prix de vente est trop faible",
+      "Le président n'a aucun pouvoir de représentation",
+      "La SARL acquéreuse n'a pas la capacité juridique"
+    ],
+    ans: 0,
+    expl: "L'objet social vise exclusivement l'exploitation d'un seul fonds de commerce à une adresse précise. La vente de ce fonds viderait la société de sa substance, ce qui constitue un dépassement de l'objet social nécessitant l'accord des associés."
+  },
+  {
+    td: "TD 2", diff: "medium",
+    q: "Selon l'arrêt Cass. com. 1er février 1994, quand le conseil d'administration peut-il autoriser seul la vente d'un bien ?",
+    opts: [
+      "Lorsque l'opération reste conforme à l'objet social et ne vide pas la société de sa substance",
+      "Uniquement pour les biens d'une valeur inférieure à 10 000 €",
+      "Jamais, une AGE est toujours nécessaire",
+      "Seulement si tous les administrateurs sont d'accord"
+    ],
+    ans: 0,
+    expl: "La vente peut être décidée par les organes de direction sans AGE dès lors qu'elle ne remet pas en cause l'activité essentielle de la société et ne vide pas la société de sa substance."
+  },
+  {
+    td: "TD 2", diff: "hard",
+    q: "Selon la thèse de Le Cannu, pourquoi l'article 1832 du Code civil serait-il « dépouillé de sa substance » ?",
+    opts: [
+      "Dans les sociétés par actions modernes, les associés sont souvent passifs et le pouvoir est concentré entre les mains du dirigeant, faisant disparaître l'idée de collaboration",
+      "Parce que l'article a été abrogé par la loi Pacte",
+      "Parce que les sociétés civiles n'existent plus",
+      "Parce que l'affectio societatis est désormais interdite"
+    ],
+    ans: 0,
+    expl: "Le Cannu explique que dans la pratique moderne (SAS notamment), l'article 1832 est vidé de sa substance car les associés sont passifs, le pouvoir concentré dans les mains du dirigeant, et l'esprit de collaboration disparaît."
+  },
+  {
+    td: "TD 2", diff: "easy",
+    q: "Qu'est-ce qu'une AGE (Assemblée Générale Extraordinaire) ?",
+    opts: [
+      "Une assemblée qui traite des décisions les plus importantes modifiant les statuts",
+      "Une assemblée qui se tient chaque année pour approuver les comptes",
+      "Une réunion informelle entre le gérant et un associé",
+      "Une assemblée réservée aux sociétés cotées"
+    ],
+    ans: 0,
+    expl: "L'AGE concerne les décisions les plus importantes qui modifient la structure des statuts : modification de l'objet social, changement de siège social, augmentation de capital, etc."
+  },
+
+  // ===== TD 3 – Contrat de société 2/2 + Apports (10 questions) =====
+  {
+    td: "TD 3", diff: "easy",
+    q: "Quels sont les trois types d'apports reconnus en droit des sociétés ?",
+    opts: [
+      "Apport en numéraire, apport en nature, apport en industrie",
+      "Apport en numéraire, apport en compte courant, apport en nature",
+      "Apport en nature, apport financier, apport moral",
+      "Apport en industrie, apport intellectuel, apport technique"
+    ],
+    ans: 0,
+    expl: "Les trois types d'apports sont : en numéraire (sommes d'argent), en nature (biens corporels ou incorporels) et en industrie (travail, savoir-faire). Le compte courant d'associé n'est PAS un véritable apport."
+  },
+  {
+    td: "TD 3", diff: "medium",
+    q: "Pourquoi l'apport en compte courant d'associé n'est-il pas un véritable apport ?",
+    opts: [
+      "Parce qu'il est remboursable, n'augmente pas le capital social et constitue une dette de la société",
+      "Parce qu'il est interdit par la loi",
+      "Parce qu'il ne concerne que les SNC",
+      "Parce qu'il ne peut pas produire d'intérêts"
+    ],
+    ans: 0,
+    expl: "Le compte courant d'associé est un « faux ami » : il est remboursable, ne modifie pas la répartition des parts, constitue une dette de la société (et non un élément des fonds propres), et peut être rémunéré par des intérêts."
+  },
+  {
+    td: "TD 3", diff: "medium",
+    q: "Quelle est la différence entre souscription et libération d'un apport ?",
+    opts: [
+      "La souscription est l'engagement de l'associé ; la libération est le versement effectif de l'apport",
+      "La souscription concerne les parts ; la libération concerne les actions",
+      "La souscription est définitive ; la libération est provisoire",
+      "Les deux termes sont synonymes"
+    ],
+    ans: 0,
+    expl: "La souscription est la promesse d'apporter une somme déterminée ; la libération est le versement effectif. Cette distinction est pertinente uniquement pour l'apport en numéraire, qui peut être libéré de manière échelonnée."
+  },
+  {
+    td: "TD 3", diff: "hard",
+    q: "Quel pourcentage minimum de l'apport en numéraire doit être libéré à la souscription dans une SARL ?",
+    opts: [
+      "20 % (un cinquième)",
+      "50 %",
+      "100 %",
+      "10 %"
+    ],
+    ans: 0,
+    expl: "En SARL, la libération minimale est de 20 % (1/5ème) au départ. En SAS et SA, c'est 50 %. Le solde doit être versé dans un délai maximal de 5 ans."
+  },
+  {
+    td: "TD 3", diff: "easy",
+    q: "Qu'est-ce qu'une clause léonine ?",
+    opts: [
+      "Une clause qui exclut totalement un associé du profit ou met à sa charge la totalité des pertes",
+      "Une clause qui limite la responsabilité du gérant",
+      "Une clause qui interdit le transfert des parts sociales",
+      "Une clause qui impose l'unanimité pour toute décision"
+    ],
+    ans: 0,
+    expl: "L'article 1844-1 al. 2 du Code civil interdit les clauses léonines : toute clause qui attribue à un associé la totalité du profit ou l'exonère de toute perte, ou qui exclut totalement un associé du profit ou lui fait supporter toutes les pertes, est réputée non écrite."
+  },
+  {
+    td: "TD 3", diff: "medium",
+    q: "Qu'a affirmé la Cour de cassation dans l'arrêt Caisse rurale de Manigod (1914) ?",
+    opts: [
+      "Une association peut réaliser des bénéfices sans être requalifiée en société, à condition de ne pas les distribuer aux membres",
+      "Toute association réalisant des bénéfices est une société",
+      "Les associations ne peuvent jamais réaliser de bénéfices",
+      "Le président d'une association ne peut jamais être rémunéré"
+    ],
+    ans: 0,
+    expl: "L'arrêt Caisse rurale de Manigod nuance le principe : une association peut réaliser des bénéfices sans requalification en société, dès lors qu'ils ne sont pas distribués aux membres et qu'il n'y a pas d'enrichissement personnel."
+  },
+  {
+    td: "TD 3", diff: "hard",
+    q: "Dans quelles conditions la nomination d'un commissaire aux apports n'est-elle pas obligatoire ?",
+    opts: [
+      "Décision unanime des associés, aucun apport ne dépasse 30 000 €, et la valeur totale des apports en nature ne dépasse pas la moitié du capital social",
+      "Si le capital social est inférieur à 10 000 €",
+      "Si tous les apports sont en numéraire",
+      "Si la société est une SNC"
+    ],
+    ans: 0,
+    expl: "Trois conditions cumulatives dispensent de commissaire aux apports : décision unanime des associés, aucun apport n'excède 30 000 €, et la valeur totale des apports en nature ne dépasse pas 50 % du capital social."
+  },
+  {
+    td: "TD 3", diff: "easy",
+    q: "Que se passe-t-il en cas de mali de liquidation pour l'associé ayant fait un apport en numéraire ?",
+    opts: [
+      "L'associé ne récupère pas son apport",
+      "L'associé récupère toujours l'intégralité de son apport",
+      "L'associé doit verser des fonds supplémentaires",
+      "L'associé est remboursé par l'État"
+    ],
+    ans: 0,
+    expl: "En cas de mali de liquidation (solde négatif), l'associé ne récupère pas son apport. En cas de boni (solde positif), il peut récupérer tout ou partie de son apport dans la limite de l'actif restant."
+  },
+  {
+    td: "TD 3", diff: "medium",
+    q: "L'apport en industrie entre-t-il dans la composition du capital social ?",
+    opts: [
+      "Non, il n'entre pas dans le capital social",
+      "Oui, il est comptabilisé comme les autres apports",
+      "Oui, mais seulement dans les SAS",
+      "Non, et il ne donne aucun droit à l'associé"
+    ],
+    ans: 0,
+    expl: "L'apport en industrie (travail, savoir-faire, compétence) n'entre pas dans la formation du capital social. Les droits financiers de l'apporteur en industrie sont alignés sur ceux de l'associé ayant réalisé l'apport en numéraire le plus faible."
+  },
+  {
+    td: "TD 3", diff: "hard",
+    q: "Pourquoi M. Weymel ne peut-il pas apporter librement le fonds de commerce « LEGI » à la SARL sans le consentement de son épouse ?",
+    opts: [
+      "Marié sans contrat (régime de communauté légale), le fonds créé pendant le mariage est un bien commun nécessitant le consentement du conjoint",
+      "Parce que le fonds vaut plus de 100 000 €",
+      "Parce que son épouse est automatiquement associée",
+      "Parce que les apports en nature sont interdits en SARL"
+    ],
+    ans: 0,
+    expl: "M. Weymel est marié sans contrat (communauté légale réduite aux acquêts). Le fonds de commerce créé en 2004 pendant le mariage est un bien commun. L'art. 1424 du Code civil exige le consentement du conjoint pour les actes de disposition sur les biens communs."
+  },
+
+  // ===== TD 5 – Droit de participer et voter (10 questions) =====
+  {
+    td: "TD 5", diff: "easy",
+    q: "Quel est le principe dégagé par l'arrêt Château d'Yquem (Cass. com. 9 février 1999) ?",
+    opts: [
+      "Le droit de vote est un attribut essentiel de la qualité d'associé et ne peut être supprimé par les statuts en dehors des cas prévus par la loi",
+      "L'usufruitier a toujours le droit de vote",
+      "Les statuts peuvent librement supprimer le droit de vote",
+      "Le droit de vote n'appartient qu'au nu-propriétaire"
+    ],
+    ans: 0,
+    expl: "L'arrêt Château d'Yquem affirme un principe d'ordre public sociétaire : tout associé a le droit de participer et de voter, et les statuts ne peuvent supprimer ce droit en dehors des cas prévus par la loi."
+  },
+  {
+    td: "TD 5", diff: "medium",
+    q: "Selon l'arrêt Cass. com. 4 janvier 1994, que peut-on faire concernant le nu-propriétaire ?",
+    opts: [
+      "On peut écarter son droit de vote par les statuts, mais jamais son droit de participation",
+      "On peut le priver totalement de participation et de vote",
+      "Il a toujours le droit de vote sur toutes les décisions",
+      "Il ne peut jamais être convoqué aux assemblées"
+    ],
+    ans: 0,
+    expl: "La Cour distingue clairement : on peut déroger statutairement au droit de vote du nu-propriétaire, mais on ne peut jamais le priver de son droit de participation à l'assemblée. Il doit toujours être convoqué."
+  },
+  {
+    td: "TD 5", diff: "hard",
+    q: "Pourquoi l'arrêt Cass. com. 31 mars 2004 déclare-t-il nulle la clause attribuant tous les droits de vote au nu-propriétaire, y compris sur les bénéfices ?",
+    opts: [
+      "Parce que cela vide l'usufruit de sa substance : l'usufruitier ayant droit aux fruits (art. 578 C. civ.), le priver de tout vote sur les bénéfices neutralise son droit",
+      "Parce que le nu-propriétaire ne peut jamais voter",
+      "Parce que les statuts ne peuvent rien prévoir sur le vote",
+      "Parce que l'affectio societatis disparaît"
+    ],
+    ans: 0,
+    expl: "L'article 578 C. civ. donne à l'usufruitier le droit aux fruits. Priver l'usufruitier de tout vote sur l'affectation des bénéfices revient à neutraliser ce droit et vide l'usufruit de sa substance. La Cour protège l'articulation droit des biens / droit des sociétés."
+  },
+  {
+    td: "TD 5", diff: "easy",
+    q: "En matière de démembrement de parts sociales, qui vote sur l'affectation du résultat ?",
+    opts: [
+      "L'usufruitier",
+      "Le nu-propriétaire",
+      "Le gérant",
+      "L'assemblée générale à l'unanimité"
+    ],
+    ans: 0,
+    expl: "En principe, depuis la réforme de 2019, le droit de vote appartient au nu-propriétaire, SAUF pour l'affectation des bénéfices qui reste la compétence de l'usufruitier."
+  },
+  {
+    td: "TD 5", diff: "medium",
+    q: "Que prévoit la réforme du 19 juillet 2019 concernant l'article 1844 du Code civil ?",
+    opts: [
+      "Le droit de vote appartient en principe au nu-propriétaire ; l'affectation des bénéfices revient à l'usufruitier ; les statuts peuvent aménager",
+      "L'usufruitier a tous les droits de vote sans exception",
+      "Le démembrement de parts est interdit",
+      "Seul le nu-propriétaire peut participer aux assemblées"
+    ],
+    ans: 0,
+    expl: "La réforme clarifie : droit de vote au nu-propriétaire par défaut, vote sur l'affectation des bénéfices réservé à l'usufruitier, et possibilité d'aménagement statutaire. Le droit de participation reste intouchable pour les deux."
+  },
+  {
+    td: "TD 5", diff: "hard",
+    q: "Selon l'arrêt Cass. com. 11 octobre 2023, la participation d'un non-associé entraîne-t-elle automatiquement la nullité ?",
+    opts: [
+      "Non, seulement si l'irrégularité est susceptible d'avoir influencé le résultat du vote",
+      "Oui, toujours automatiquement",
+      "Non, jamais",
+      "Seulement dans les SAS"
+    ],
+    ans: 0,
+    expl: "La Cour combine les articles 1844 et 1844-10 C. civ. pour établir un « juste milieu » : la nullité n'est pas automatique mais prononcée si l'irrégularité (participation d'un non-associé) a pu influencer le processus décisionnel."
+  },
+  {
+    td: "TD 5", diff: "easy",
+    q: "Quelle est la différence fondamentale entre le droit de participation et le droit de vote ?",
+    opts: [
+      "La participation est un droit intouchable ; le vote est aménageable par les statuts",
+      "Les deux sont librement supprimables",
+      "Le vote est intouchable ; la participation est aménageable",
+      "Il n'y a aucune différence"
+    ],
+    ans: 0,
+    expl: "La jurisprudence distingue clairement : la participation (être présent, s'exprimer, débattre) est un droit fondamental intouchable. Le vote (exprimer une voix comptabilisée) peut être aménagé par les statuts, sous certaines limites."
+  },
+  {
+    td: "TD 5", diff: "medium",
+    q: "Qu'est-ce que la réserve légale et comment est-elle constituée ?",
+    opts: [
+      "5 % du bénéfice annuel mis de côté jusqu'à atteindre 10 % du capital social",
+      "10 % du chiffre d'affaires chaque année",
+      "Une somme fixe de 1 000 € par an",
+      "50 % des dividendes distribués"
+    ],
+    ans: 0,
+    expl: "La réserve légale est constituée à hauteur de 5 % du bénéfice annuel et doit être alimentée jusqu'à atteindre 10 % du capital social. Elle ne peut pas être constituée tant que le report à nouveau est négatif."
+  },
+  {
+    td: "TD 5", diff: "medium",
+    q: "Selon l'arrêt Cass. com. 22 février 2005, les statuts peuvent-ils attribuer le vote à l'usufruitier pour toutes les décisions ?",
+    opts: [
+      "Oui, à condition de ne pas priver le nu-propriétaire du droit de participer",
+      "Non, c'est totalement interdit",
+      "Oui, sans aucune condition",
+      "Seulement pour les décisions financières"
+    ],
+    ans: 0,
+    expl: "La Cour réaffirme que les statuts peuvent attribuer tous les votes à l'usufruitier, même pour toutes les décisions, mais le nu-propriétaire conserve impérativement son droit de participation. L'annulation suppose un abus."
+  },
+  {
+    td: "TD 5", diff: "hard",
+    q: "Si un usufruitier n'a pas le droit de vote sur une décision, doit-il quand même être convoqué à l'assemblée ?",
+    opts: [
+      "Oui, depuis la réforme de 2019 et l'évolution de l'art. 1844, les deux (usufruitier et nu-propriétaire) doivent toujours être convoqués",
+      "Non, seul celui qui vote doit être convoqué",
+      "Seulement s'il le demande expressément",
+      "Uniquement dans les SA"
+    ],
+    ans: 0,
+    expl: "Depuis la réforme de 2019 et l'arrêt Cass. 3e civ. 15 septembre 2016, usufruitier et nu-propriétaire doivent tous deux être convoqués à toutes les assemblées, car le droit de participation est intouchable, même sans droit de vote."
+  },
+
+  // ===== TD 6 – Droit de demeurer associé (10 questions) =====
+  {
+    td: "TD 6", diff: "easy",
+    q: "En quoi consiste le droit de demeurer associé ?",
+    opts: [
+      "C'est le droit intangible de rester dans la société tant que l'associé respecte ses obligations légales et statutaires",
+      "C'est le droit de voter à chaque assemblée",
+      "C'est le droit de percevoir un salaire",
+      "C'est le droit de diriger la société"
+    ],
+    ans: 0,
+    expl: "Le droit de demeurer associé est un principe fondamental d'ordre public sociétaire : tout associé a le droit de rester dans la société dès lors qu'il a satisfait à ses obligations."
+  },
+  {
+    td: "TD 6", diff: "easy",
+    q: "Quelle est la différence entre l'exclusion d'un associé et la révocation d'un dirigeant ?",
+    opts: [
+      "L'exclusion fait perdre la qualité d'associé ; la révocation ne retire que la fonction de direction, l'intéressé restant associé",
+      "Les deux font perdre la qualité d'associé",
+      "La révocation est plus grave que l'exclusion",
+      "L'exclusion concerne les dirigeants, la révocation les associés"
+    ],
+    ans: 0,
+    expl: "L'exclusion touche la qualité d'associé et les droits financiers (les parts doivent être rachetées). La révocation ne touche que le rôle de gestion sans affecter la propriété des parts : le dirigeant révoqué reste associé."
+  },
+  {
+    td: "TD 6", diff: "medium",
+    q: "Qu'apporte la loi Soilihi de 2019 concernant les clauses d'exclusion en SAS ?",
+    opts: [
+      "L'unanimité n'est plus requise pour adopter ou modifier une clause d'exclusion ; la majorité prévue par les statuts suffit",
+      "L'exclusion est désormais interdite en SAS",
+      "L'unanimité reste obligatoire",
+      "Seul le président peut décider de l'exclusion"
+    ],
+    ans: 0,
+    expl: "Avant 2019, l'article L. 227-19 exigeait l'unanimité. Depuis la loi Soilihi, l'unanimité n'est plus obligatoire : la clause d'exclusion peut être adoptée ou modifiée selon la majorité prévue par les statuts, renforçant la flexibilité des SAS."
+  },
+  {
+    td: "TD 6", diff: "hard",
+    q: "Selon la QPC du 9 décembre 2022 (Conseil constitutionnel), pourquoi la réforme Soilihi est-elle conforme à la Constitution ?",
+    opts: [
+      "Parce que l'exclusion par majorité assure la cohésion de l'actionnariat et la poursuite de l'activité sociale, ce qui est d'intérêt général",
+      "Parce que le droit de propriété n'est pas un droit fondamental",
+      "Parce que la loi ne concerne que les grandes entreprises",
+      "Parce que les minoritaires ont toujours un droit de veto"
+    ],
+    ans: 0,
+    expl: "Le Conseil constitutionnel a validé la réforme en jugeant que ces dispositions sont conformes à la Constitution car elles assurent la cohésion de l'actionnariat et la poursuite de l'activité sociale, ce qui constitue un objectif d'intérêt général."
+  },
+  {
+    td: "TD 6", diff: "medium",
+    q: "Selon l'arrêt Cass. com. 8 mars 2005, un associé en procédure collective peut-il perdre sa qualité d'associé ?",
+    opts: [
+      "Oui, si les statuts le prévoient : la perte de qualité est automatique et le remboursement des parts est une conséquence, pas une condition",
+      "Non, jamais",
+      "Oui, mais uniquement sur décision judiciaire",
+      "Seulement dans les SA"
+    ],
+    ans: 0,
+    expl: "Cet arrêt confirme que les statuts peuvent prévoir l'exclusion automatique d'un associé en difficulté financière (redressement/liquidation). La perte de qualité se produit de plein droit, le remboursement des parts étant la conséquence et non la condition."
+  },
+  {
+    td: "TD 6", diff: "hard",
+    q: "Comment a évolué la jurisprudence sur le vote de l'associé visé par sa propre exclusion entre 2007 et 2022 ?",
+    opts: [
+      "2007 : clause excluant le vote jugée nulle → 2018 : neutralisation du vote admise si participation maintenue → 2022 : le vote est compté dans la majorité",
+      "Le vote a toujours été comptabilisé",
+      "Le vote n'a jamais été admis",
+      "2007 : vote admis → 2018 : vote exclu → 2022 : vote neutralisé"
+    ],
+    ans: 0,
+    expl: "Évolution en 3 temps : en 2007, la clause excluant le vote est jugée potentiellement nulle ; en 2018, la Cour admet la neutralisation du vote tant que la participation est maintenue ; en 2022, revirement : l'associé vote et son vote est compté dans la majorité."
+  },
+  {
+    td: "TD 6", diff: "easy",
+    q: "Que se passe-t-il pour les parts d'un associé exclu ?",
+    opts: [
+      "Elles doivent être rachetées par la société (qui les annule) ou par un autre associé",
+      "Elles sont automatiquement annulées sans compensation",
+      "Elles sont transférées à l'État",
+      "L'associé les conserve mais perd le droit de vote"
+    ],
+    ans: 0,
+    expl: "Lors de l'exclusion, les parts de l'associé doivent être rachetées : soit par la société (entraînant une réduction du capital), soit par un autre associé. Le prix est évalué selon les statuts ou, à défaut d'accord, par un expert (art. 1843-4 C. civ.)."
+  },
+  {
+    td: "TD 6", diff: "medium",
+    q: "La mésentente entre associés suffit-elle à justifier la dissolution d'une société ?",
+    opts: [
+      "Non, il faut que la mésentente soit sérieuse, durable et entraîne un blocage paralysant le fonctionnement de la société",
+      "Oui, toute mésentente justifie automatiquement la dissolution",
+      "Non, la dissolution est impossible en cas de mésentente",
+      "Oui, mais uniquement dans les SARL"
+    ],
+    ans: 0,
+    expl: "La simple mésentente ne suffit pas. La jurisprudence exige une mésentente sérieuse, durable et paralysante qui bloque le fonctionnement de la société (art. 1844-7 C. civ.). Le rachat des parts n'est pas une alternative obligatoire."
+  },
+  {
+    td: "TD 6", diff: "hard",
+    q: "Selon l'arrêt Cass. com. 12 mars 1996, un associé peut-il être contraint de céder ses parts pour éviter la dissolution ?",
+    opts: [
+      "Non, aucun texte n'oblige un associé à céder ses parts même si les autres proposent de les racheter",
+      "Oui, le juge peut toujours imposer le rachat",
+      "Oui, si la majorité des associés le décide",
+      "Non, mais la société est automatiquement dissoute"
+    ],
+    ans: 0,
+    expl: "Cet arrêt établit qu'aucun texte légal n'oblige un associé à céder ses parts, même si d'autres proposent de les racheter. Le juge ne peut pas imposer le rachat forcé des parts comme alternative à la dissolution."
+  },
+  {
+    td: "TD 6", diff: "medium",
+    q: "La loi Soilihi s'applique-t-elle aux SAS créées avant son entrée en vigueur ?",
+    opts: [
+      "Oui, elle est rétroactive et s'applique à toutes les SAS, avant et après 2019",
+      "Non, elle ne concerne que les SAS créées après 2019",
+      "Seulement si les statuts le prévoient",
+      "Oui, mais uniquement pour les SAS de plus de 10 associés"
+    ],
+    ans: 0,
+    expl: "La loi Soilihi est rétroactive : elle s'applique à toutes les SAS, y compris celles créées avant son entrée en vigueur, car elle concerne la régulation des effets légaux du contrat de société. Une clause d'exclusion peut donc être introduite ou modifiée même pour une société antérieure à 2019."
+  }
+];
+
+// Shuffle questions
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// Shuffle options and keep track of answer
+questions.forEach(q => {
+  const correct = q.opts[q.ans];
+  const indices = q.opts.map((_, i) => i);
+  shuffleArray(indices);
+  q.opts = indices.map(i => q.opts[i]);
+  q.ans = q.opts.indexOf(correct);
+});
+
+shuffleArray(questions);
+
+const total = questions.length;
+let answered = 0;
+let score = 0;
+const userAnswers = new Array(total).fill(null);
+
+function render() {
+  const container = document.getElementById('questionsContainer');
+  const letters = ['A','B','C','D'];
+  container.innerHTML = questions.map((q, i) => {
+    const diffLabel = q.diff === 'easy' ? 'Facile' : q.diff === 'medium' ? 'Moyen' : 'Difficile';
+    return `
+    <div class="question-card" id="qcard-${i}">
+      <div class="question-meta">
+        <span class="q-number">Q${i+1}</span>
+        <span class="q-tag td">${q.td}</span>
+        <span class="q-tag ${q.diff}">${diffLabel}</span>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="options-list">
+        ${q.opts.map((opt, j) => `
+          <button class="option-btn" id="opt-${i}-${j}" onclick="selectAnswer(${i},${j})">
+            <span class="option-letter">${letters[j]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="fb-${i}"></div>
+    </div>`;
+  }).join('');
+}
+
+function selectAnswer(qi, oi) {
+  if (userAnswers[qi] !== null) return;
+  userAnswers[qi] = oi;
+  answered++;
+  const q = questions[qi];
+  const isCorrect = oi === q.ans;
+  if (isCorrect) score++;
+
+  // Disable all options
+  q.opts.forEach((_, j) => {
+    const btn = document.getElementById(`opt-${qi}-${j}`);
+    btn.classList.add('disabled');
+    if (j === oi && isCorrect) btn.classList.add('selected-correct');
+    else if (j === oi && !isCorrect) btn.classList.add('selected-wrong');
+    if (j === q.ans && !isCorrect) btn.classList.add('show-correct');
+  });
+
+  // Card state
+  const card = document.getElementById(`qcard-${qi}`);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // Feedback
+  const fb = document.getElementById(`fb-${qi}`);
+  if (isCorrect) {
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = '<strong>✓ Bonne réponse !</strong>';
+  } else {
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `<strong>✗ Mauvaise réponse.</strong><br>${q.expl}`;
+  }
+
+  updateProgress();
+
+  if (answered === total) {
+    document.getElementById('btnSubmit').classList.add('show');
+  }
+}
+
+function updateProgress() {
+  const pct = (answered / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${total} répondues`;
+  document.getElementById('scoreLive').textContent = `Score : ${score} / ${answered}`;
+}
+
+function showResults() {
+  document.getElementById('btnSubmit').style.display = 'none';
+  const pct = Math.round((score / total) * 100);
+  const res = document.getElementById('results');
+  res.classList.add('show');
+
+  document.getElementById('finalScore').textContent = pct + '%';
+  const label = pct >= 80 ? 'Excellent travail !' : pct >= 60 ? 'Bien, mais des points à revoir.' : pct >= 40 ? 'Des lacunes à combler.' : 'Il faut reprendre les bases.';
+  document.getElementById('finalLabel').textContent = label;
+  document.getElementById('totalCorrect').textContent = score;
+  document.getElementById('totalWrong').textContent = total - score;
+
+  const barFill = document.getElementById('resultsBarFill');
+  const barColor = pct >= 70 ? 'var(--correct)' : pct >= 40 ? 'var(--accent)' : 'var(--wrong)';
+  barFill.style.background = barColor;
+  setTimeout(() => barFill.style.width = pct + '%', 100);
+
+  // Error summary
+  const errors = [];
+  questions.forEach((q, i) => {
+    if (userAnswers[i] !== q.ans) {
+      errors.push({ num: i + 1, q: q.q, given: q.opts[userAnswers[i]], correct: q.opts[q.ans] });
+    }
+  });
+
+  if (errors.length > 0) {
+    const summary = document.getElementById('errorSummary');
+    summary.innerHTML = `<h3>Récapitulatif des erreurs (${errors.length})</h3>` +
+      errors.map(e => `
+        <div class="error-item">
+          <div class="ei-q">Q${e.num} – ${e.q}</div>
+          <div class="ei-answer">Ta réponse : ${e.given}</div>
+          <div class="ei-correct">✓ Bonne réponse : ${e.correct}</div>
+        </div>
+      `).join('');
+  }
+
+  res.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restart() {
+  answered = 0;
+  score = 0;
+  userAnswers.fill(null);
+  shuffleArray(questions);
+  questions.forEach(q => {
+    const correct = q.opts[q.ans];
+    const indices = q.opts.map((_, i) => i);
+    shuffleArray(indices);
+    q.opts = indices.map(i => q.opts[i]);
+    q.ans = q.opts.indexOf(correct);
+  });
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('errorSummary').innerHTML = '';
+  document.getElementById('resultsBarFill').style.width = '0%';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressText').textContent = '0 / 50 répondues';
+  document.getElementById('scoreLive').textContent = 'Score : —';
+  document.getElementById('btnSubmit').classList.remove('show');
+  document.getElementById('btnSubmit').style.display = '';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+render();
+</script>
+</body>
+</html>
